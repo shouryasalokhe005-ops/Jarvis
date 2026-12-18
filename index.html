@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061323">
+  <meta name="description" content="JARVIS - your personal voice assistant prototype">
+  <title>JARVIS AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root{--bg:#050d18;--panel:#0a1b2c;--cyan:#55dfff;--blue:#1386c9;--muted:#8db6ca;--line:#174866}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 24%,#103453 0,#071626 42%,#030812 100%);color:#e9faff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+    .wrap{max-width:620px;margin:auto;padding:22px 16px 36px}
+    header{text-align:center;padding-top:12px}.eyebrow{font-size:11px;letter-spacing:4px;color:#79dfff}
+    h1{font-size:34px;letter-spacing:8px;margin:5px 0 0;text-shadow:0 0 18px #24bfff}
+    .sub{font-size:11px;letter-spacing:2px;color:#86b7ce;margin-top:6px}
+    .status{display:inline-flex;align-items:center;gap:8px;border:1px solid #1b6386;border-radius:30px;padding:7px 13px;margin-top:18px;font-size:12px;color:#a7eaff;background:#061a2b}
+    .dot{width:7px;height:7px;background:#39e5bd;border-radius:50%;box-shadow:0 0 10px #39e5bd}
+    .core{height:260px;display:grid;place-items:center;position:relative;margin:14px auto 4px}
+    .ring{position:absolute;border:1px solid #1c9bc8;border-radius:50%;box-shadow:0 0 20px #0b7fa855,inset 0 0 18px #0b7fa822}
+    .r1{width:220px;height:220px;animation:spin 18s linear infinite;border-style:dashed}
+    .r2{width:184px;height:184px;border-color:#51dfff88;animation:spin 12s linear infinite reverse}
+    .r3{width:146px;height:146px;border-width:2px;box-shadow:0 0 35px #19baff55,inset 0 0 35px #19baff22}
+    .orb{width:112px;height:112px;border-radius:50%;border:1px solid #83eaff;background:radial-gradient(circle at 35% 30%,#5de9ff 0,#147eb2 24%,#082e51 64%,#03101d 100%);box-shadow:0 0 28px #25caff,0 0 70px #087fbd88;display:grid;place-items:center;z-index:2}
+    .orb span{font-size:31px;text-shadow:0 0 12px white}
+    .listening .r1,.listening .r2{animation-duration:3s}.listening .orb{box-shadow:0 0 40px #35ffe1,0 0 90px #087fbd}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .hint{text-align:center;color:#9bc8dc;font-size:13px;margin:0 0 16px}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button,select{font:inherit} button{border:1px solid #247ba1;background:linear-gradient(180deg,#103451,#091b2d);color:#eaffff;border-radius:12px;padding:13px 12px;font-weight:600;cursor:pointer}
+    button.primary{background:linear-gradient(135deg,#087eae,#124d83);border-color:#58dfff;box-shadow:0 0 18px #0c8ec544}
+    button:disabled{opacity:.55}
+    .panel{background:#071727dd;border:1px solid #174563;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 12px 35px #0005}
+    .panel h2{font-size:12px;letter-spacing:2px;color:#7cdaff;margin:0 0 10px}
+    #chat{height:190px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+    .msg{font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap}
+    .bot{align-self:flex-start;background:#0d2c43;border:1px solid #1a5978}.user{align-self:flex-end;background:#104e70;border:1px solid #2689ad}
+    .entry{display:flex;gap:8px;margin-top:10px}.entry input{min-width:0;flex:1;background:#04101d;border:1px solid #20516d;border-radius:10px;padding:12px;color:white;font-size:14px}
+    .settings{display:grid;grid-template-columns:1fr;gap:9px}.settings label{font-size:12px;color:#a8d4e6}.settings select{width:100%;margin-top:5px;padding:10px;border-radius:9px;background:#04101d;color:#eaffff;border:1px solid #20516d}
+    .small{font-size:11px;color:#7fa9bd;line-height:1.5}.footer{text-align:center;color:#658da3;font-size:10px;margin-top:18px;line-height:1.5}
+    @media(min-width:500px){.core{height:290px}.r1{width:250px;height:250px}.r2{width:210px;height:210px}.r3{width:165px;height:165px}.orb{width:125px;height:125px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">PERSONAL AI SYSTEM</div>
+    <h1>J.A.R.V.I.S.</h1>
+    <div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+    <div class="status"><span class="dot"></span><span id="status">SYSTEM READY</span></div>
+  </header>
+
+  <div class="core" id="core" aria-label="JARVIS voice visualizer">
+    <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+    <div class="orb"><span>J</span></div>
+  </div>
+  <p class="hint" id="hint">Tap the microphone and speak to JARVIS</p>
+
+  <div class="actions">
+    <button class="primary" id="mic">🎙 Start listening</button>
+    <button id="greet">▶ System greeting</button>
+  </div>
+
+  <section class="panel">
+    <h2>COMMUNICATION CONSOLE</h2>
+    <div id="chat" aria-live="polite">
+      <div class="msg bot">Good day. JARVIS interface is online. Tap the microphone and tell me what you need.</div>
+    </div>
+    <form class="entry" id="form">
+      <input id="message" autocomplete="off" placeholder="Type a command or question…" aria-label="Message">
+      <button class="primary" type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>VOICE CONFIGURATION</h2>
+    <div class="settings">
+      <label>Assistant voice
+        <select id="voice"><option>Loading available voices…</option></select>
+      </label>
+      <label>Speaking speed
+        <select id="rate"><option value="0.85">Calm</option><option value="1" selected>Normal</option><option value="1.1">Quick</option></select>
+      </label>
+    </div>
+    <p class="small">Voice options depend on the voices installed on your phone and browser. Choose a feminine-sounding voice if one is available.</p>
+  </section>
+
+  <section class="panel">
+    <h2>QUICK COMMANDS</h2>
+    <div class="actions">
+      <button data-cmd="What time is it?">🕒 Time</button>
+      <button data-cmd="What is my battery level?">🔋 Battery</button>
+      <button data-cmd="Open YouTube">▶ YouTube</button>
+      <button data-cmd="Open Google">🌐 Google</button>
+    </div>
+  </section>
+  <p class="footer">JARVIS AI • STARTER PROTOTYPE<br>Microphone access works only when supported and permitted by your browser. This starter does not yet include a connected AI service or always-on wake word.</p>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const chat = $('chat'), status = $('status'), core = $('core'), hint = $('hint');
+  let voices = [];
+  function add(text, who='bot') {
+    const div=document.createElement('div'); div.className='msg '+who; div.textContent=text;
+    chat.appendChild(div); chat.scrollTop=chat.scrollHeight;
+  }
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) { $('voice').innerHTML='<option>Speech synthesis unavailable</option>'; return; }
+    voices=speechSynthesis.getVoices();
+    const select=$('voice'); select.innerHTML='';
+    const preferred=voices.filter(v => /female|samantha|zira|aria|jenny|susan|google.*(uk|us).*english/i.test(v.name));
+    const ordered=[...preferred,...voices.filter(v=>!preferred.includes(v))];
+    if (!ordered.length) { select.innerHTML='<option>No voices found</option>'; return; }
+    ordered.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+v.lang+')';select.appendChild(o);});
+    const en=ordered.find(v=>/^en/i.test(v.lang)); if(en) select.value=en.name;
+  }
+  loadVoices(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=loadVoices;
+  function speak(text) {
+    if(!('speechSynthesis' in window)){add('Text-to-speech is not supported in this browser.');return;}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=voices.find(x=>x.name===$('voice').value); if(v) u.voice=v;
+    u.rate=Number($('rate').value); u.pitch=1.05;
+    u.onstart=()=>{status.textContent='SPEAKING';core.classList.add('listening');};
+    u.onend=()=>{status.textContent='SYSTEM READY';core.classList.remove('listening');};
+    speechSynthesis.speak(u);
+  }
+  function reply(text){add(text);speak(text);}
+  async function command(raw) {
+    const q=raw.trim(); if(!q)return; add(q,'user'); $('message').value='';
+    const s=q.toLowerCase();
+    if(s.includes('time')) return reply('The time is '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.');
+    if(s.includes('date') || s.includes('day')) return reply('Today is '+new Date().toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.');
+    if(s.includes('battery')) {
+      if(navigator.getBattery){try{const b=await navigator.getBattery();return reply('Your battery is '+Math.round(b.level*100)+' percent'+(b.charging?', and it is charging.':'.'));}catch(e){}}
+      return reply('Battery status is not exposed by this browser. You can check it in Android settings.');
+    }
+    if(s.includes('open youtube')) {reply('Opening YouTube.');window.open('https://m.youtube.com','_blank');return;}
+    if(s.includes('open google') || s.includes('search google')) {reply('Opening Google.');window.open('https://www.google.com','_blank');return;}
+    if(s==='hello'||s.includes('hello jarvis')||s.includes('good morning')) return reply('Hello, Sir. JARVIS is online. How may I assist you?');
+    if(s.includes('help')||s.includes('what can you do')) return reply('I can tell you the time and date, check battery when your browser allows it, open YouTube or Google, and speak using your selected voice. AI answers and deeper phone controls are planned for the next version.');
+    return reply('I heard you say: '+q+'. The AI brain is not connected yet. This starter can handle a few local commands; the next stage will connect a secure AI service.');
+  }
+  $('form').addEventListener('submit',e=>{e.preventDefault();command($('message').value);});
+  $('greet').addEventListener('click',()=>speak('Good day, Sir. JARVIS systems are online. How may I assist you today?'));
+  document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>command(b.dataset.cmd)));
+  let recognition=null;
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SpeechRecognition){
+    recognition=new SpeechRecognition(); recognition.lang='en-IN'; recognition.interimResults=false; recognition.maxAlternatives=1;
+    recognition.onstart=()=>{status.textContent='LISTENING';hint.textContent='Listening… speak now';core.classList.add('listening');$('mic').textContent='■ Stop listening';};
+    recognition.onresult=e=>command(e.results[0][0].transcript);
+    recognition.onerror=e=>{status.textContent='SYSTEM READY';hint.textContent='Microphone error: '+e.error+'. Check browser permission.';};
+    recognition.onend=()=>{status.textContent='SYSTEM READY';core.classList.remove('listening');$('mic').textContent='🎙 Start listening';hint.textContent='Tap the microphone and speak to JARVIS';};
+    $('mic').addEventListener('click',()=>{try{if(status.textContent==='LISTENING')recognition.stop();else recognition.start();}catch(e){hint.textContent='Please wait a moment and try again.';}});
+  } else {
+    $('mic').addEventListener('click',()=>{hint.textContent='Speech recognition is not supported here. Try Chrome on Android, with microphone permission enabled.';});
+  }
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
